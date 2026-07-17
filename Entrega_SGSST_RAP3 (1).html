@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrega SG-SST · Confecciones Andina S.A.S. · SENA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --sena-dark:#1F5C00;
+    --sena-green:#39A900;
+    --sena-mint:#EAF6E3;
+    --sena-orange:#FF8200;
+    --ink:#14210A;
+    --paper:#FFFFFF;
+    --line:#CFE6C0;
+    --muted:#5B7A52;
+    --danger:#C0392B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    background:var(--sena-mint);
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(57,169,0,0.10), transparent 40%),
+      radial-gradient(circle at 0% 100%, rgba(31,92,0,0.08), transparent 40%);
+  }
+  h1,h2,h3,.brand{font-family:'Poppins',sans-serif;}
+
+  /* ===== Header ===== */
+  header{
+    background:linear-gradient(120deg,var(--sena-dark),var(--sena-green));
+    color:#fff;
+    padding:20px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand-block{display:flex;align-items:center;gap:14px;}
+  .logo{
+    width:52px;height:52px;border-radius:12px;
+    background:#fff;color:var(--sena-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Poppins',sans-serif;font-weight:800;font-size:15px;
+    letter-spacing:0.5px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+  }
+  .brand-text .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:0.85;}
+  .brand-text h1{margin:2px 0 0;font-size:19px;font-weight:700;max-width:560px;line-height:1.28;}
+  .tagline{
+    font-size:13px;font-style:italic;opacity:0.95;
+    border-left:3px solid rgba(255,255,255,0.6);
+    padding-left:12px;max-width:230px;
+  }
+
+  /* ===== Layout ===== */
+  .shell{display:flex;max-width:1180px;margin:0 auto;padding:24px;gap:24px;align-items:flex-start;}
+  nav.steps{
+    width:230px;flex-shrink:0;position:sticky;top:24px;
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:18px;
+  }
+  .badge-wrap{text-align:center;margin-bottom:16px;}
+  .badge{
+    width:92px;height:92px;border-radius:50%;margin:0 auto 8px;
+    border:4px solid var(--sena-mint);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;background:conic-gradient(var(--sena-green) 0deg, var(--line) 0deg);
+    transition:background 0.4s;
+  }
+  .badge::after{
+    content:'';position:absolute;inset:8px;border-radius:50%;background:#fff;
+  }
+  .badge span{position:relative;z-index:1;font-family:'Poppins',sans-serif;font-weight:800;color:var(--sena-dark);font-size:18px;}
+  .badge-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .step-btn{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    background:none;border:none;padding:10px 8px;border-radius:10px;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:13.5px;color:var(--ink);margin-bottom:2px;
+  }
+  .step-btn .num{
+    width:24px;height:24px;border-radius:50%;background:var(--sena-mint);color:var(--sena-dark);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;
+  }
+  .step-btn.active{background:var(--sena-mint);font-weight:600;}
+  .step-btn.active .num{background:var(--sena-green);color:#fff;}
+  .step-btn.done .num{background:var(--sena-dark);color:#fff;}
+  .step-btn.done .num::after{content:'✓';}
+
+  main{flex:1;min-width:0;}
+  .case-box{
+    background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sena-orange);
+    border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13.5px;line-height:1.55;
+  }
+  .case-box b{color:var(--sena-dark);}
+  .case-box .toggle-ex{
+    margin-top:10px;background:none;border:1px solid var(--sena-green);color:var(--sena-dark);
+    padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;font-weight:600;
+  }
+
+  .panel{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:26px 28px;margin-bottom:20px;display:none;
+  }
+  .panel.active{display:block;}
+  .panel h2{color:var(--sena-dark);font-size:19px;margin:0 0 4px;}
+  .panel .sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
+
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--sena-dark);margin:14px 0 5px;}
+  textarea,input[type=text]{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;
+    font-family:'Inter',sans-serif;font-size:13.5px;color:var(--ink);resize:vertical;
+    background:#fbfffa;
+  }
+  textarea:focus,input[type=text]:focus{outline:none;border-color:var(--sena-green);}
+
+  .smart-card{
+    border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;position:relative;
+  }
+  .smart-card .tag{
+    position:absolute;top:-10px;left:14px;background:var(--sena-green);color:#fff;
+    font-size:11px;padding:2px 10px;border-radius:10px;font-weight:700;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+  .rm{background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;float:right;font-weight:600;}
+  .add-btn{
+    background:var(--sena-mint);border:1.5px solid var(--sena-green);color:var(--sena-dark);
+    padding:8px 16px;border-radius:20px;font-weight:600;font-size:13px;cursor:pointer;
+  }
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;}
+  th{background:var(--sena-mint);color:var(--sena-dark);text-align:left;padding:8px;font-size:11.5px;text-transform:uppercase;letter-spacing:0.4px;}
+  td{border:1px solid var(--line);padding:6px;vertical-align:top;}
+  td textarea,td input{border:none;background:transparent;padding:6px;width:100%;font-size:12.5px;}
+  td textarea:focus,td input:focus{outline:1px solid var(--sena-green);border-radius:6px;}
+  .peligro-input{font-weight:700;color:var(--sena-dark);}
+
+  .committee{
+    display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;
+    align-items:flex-start;
+  }
+  .committee input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--sena-green);}
+  .committee .body{flex:1;}
+  .committee .body b{font-size:13.5px;}
+  .committee .body p{margin:2px 0 8px;font-size:12px;color:var(--muted);}
+
+  .train-row{display:grid;grid-template-columns:1.4fr 1fr 0.8fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center;}
+  .train-row input{font-size:12.5px;}
+
+  .nav-buttons{display:flex;justify-content:space-between;margin-top:22px;flex-wrap:wrap;gap:10px;}
+  .btn{
+    padding:10px 20px;border-radius:24px;border:none;font-weight:600;font-size:13.5px;cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  .btn-primary{background:var(--sena-green);color:#fff;}
+  .btn-primary:hover{background:var(--sena-dark);}
+  .btn-ghost{background:none;border:1.5px solid var(--line);color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--sena-green);}
+  .btn-pdf{background:var(--sena-dark);color:#fff;}
+  .btn-pdf:hover{background:#143d00;}
+
+  .example{
+    background:#fff9ee;border:1px dashed var(--sena-orange);border-radius:12px;
+    padding:14px 16px;margin-top:10px;font-size:12.5px;line-height:1.6;display:none;
+  }
+  .example.show{display:block;}
+  .example .ex-tag{color:var(--sena-orange);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px;}
+
+  .summary-box{
+    background:var(--sena-mint);border:1px solid var(--sena-green);border-radius:12px;padding:16px;margin-top:10px;
+    font-size:12.5px;white-space:pre-wrap;line-height:1.6;max-height:340px;overflow:auto;
+  }
+  .save-note{font-size:11.5px;color:var(--muted);text-align:right;margin-top:6px;}
+
+  @media(max-width:860px){
+    .shell{flex-direction:column;}
+    nav.steps{width:100%;position:relative;top:0;}
+    .grid2{grid-template-columns:1fr;}
+    .train-row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-block">
+    <div class="logo">SENA</div>
+    <div class="brand-text">
+      <div class="eyebrow">Formación titulada · SG-SST</div>
+      <h1>Entrega RAP 3 · Diseñar el SG-SST para una empresa en el marco de la competencia, normatividad y contexto laboral</h1>
+    </div>
+  </div>
+  <div class="tagline">"En el SENA, se forma para aprender haciendo."</div>
+</header>
+
+<div class="shell">
+  <nav class="steps">
+    <div class="badge-wrap">
+      <div class="badge" id="progressBadge"><span id="progressPct">0%</span></div>
+      <div class="badge-label">Ficha de avance</div>
+    </div>
+    <button class="step-btn active" data-step="1"><span class="num">1</span> Política SG-SST</button>
+    <button class="step-btn" data-step="2"><span class="num">2</span> Objetivos SMART</button>
+    <button class="step-btn" data-step="3"><span class="num">3</span> Plan de trabajo anual</button>
+    <button class="step-btn" data-step="4"><span class="num">4</span> Comités y capacitación</button>
+    <button class="step-btn" data-step="5"><span class="num">5</span> Generar entrega</button>
+  </nav>
+
+  <main>
+    <div class="case-box">
+      <b>Caso aplicado — Confecciones Andina S.A.S.</b><br>
+      Empresa del sector textil/confección. En planta hay corte, costura industrial, estampado y bodega de insumos.
+      A partir del diagnóstico de RAP 1 se priorizaron tres peligros de mayor riesgo: <b>biomecánico</b> (posturas
+      prolongadas y movimientos repetitivos en máquinas planas), <b>físico — ruido</b> (área de corte y estampado) y
+      <b>químico</b> (manejo de tintes, solventes y pegantes en estampado). Usa GTC 45 y el Decreto 1072 de 2015 como marco normativo.
+      <br>
+      <button class="toggle-ex" onclick="toggleCaseExample()">Ver ejemplo resuelto completo</button>
+      <div class="example" id="caseFullExample">
+        <span class="ex-tag">Ejemplo — no lo copies, adáptalo a tu propio análisis</span>
+        <b>Política:</b> Confecciones Andina S.A.S. se compromete a proteger la seguridad y salud de sus trabajadores, contratistas y visitantes, mediante la identificación, evaluación y control de los peligros biomecánicos, físicos y químicos presentes en el proceso de confección, dando cumplimiento a la normatividad vigente (Decreto 1072 de 2015, Resolución 0312 de 2019) y destinando los recursos humanos, técnicos y financieros necesarios para la mejora continua del SG-SST.<br><br>
+        <b>Objetivo SMART 1:</b> Reducir en un 20% los reportes de sintomatología osteomuscular asociados a posturas prolongadas en el área de costura, en un plazo de 12 meses, mediante pausas activas y evaluaciones ergonómicas trimestrales.<br>
+        <b>Objetivo SMART 2:</b> Disminuir la exposición a ruido en el área de corte y estampado a niveles inferiores a 85 dB, en 6 meses, mediante mantenimiento de maquinaria y dotación de protección auditiva certificada al 100% del personal expuesto.<br>
+        <b>Objetivo SMART 3:</b> Capacitar al 100% del personal que manipula tintes y solventes en manejo seguro de sustancias químicas y uso de hojas de seguridad (SDS), en un plazo de 4 meses.
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="panel active" data-panel="1">
+      <h2>1. Política y objetivos del SG-SST</h2>
+      <p class="sub">Redacta la política del SG-SST de la empresa del caso. Debe incluir compromiso de la alta dirección, alcance, marco normativo y compromiso de mejora continua.</p>
+      <label for="politica">Política SG-SST</label>
+      <textarea id="politica" rows="6" placeholder="Confecciones Andina S.A.S. se compromete a..."></textarea>
+      <button class="toggle-ex" onclick="toggleInline('exPolitica')">Ver ejemplo</button>
+      <div class="example" id="exPolitica">
+        <span class="ex-tag">Ejemplo</span>
+        Debe nombrar: la empresa, el compromiso de la alta dirección, los peligros priorizados que atenderá, la normatividad de referencia y el compromiso de destinar recursos y mejorar continuamente. Evita frases genéricas: ancla la política a los peligros reales del caso (biomecánico, ruido, químico).
+      </div>
+      <div class="nav-buttons">
+        <span></span>
+        <button class="btn btn-primary" onclick="goStep(2)">Siguiente → Objetivos SMART</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="panel" data-panel="2">
+      <h2>2. Objetivos SMART</h2>
+      <p class="sub">Redacta mínimo 3 objetivos. Cada uno debe ser específico, medible, alcanzable, relevante y con plazo definido.</p>
+      <div id="smartContainer"></div>
+      <button class="add-btn" onclick="addSmart()">+ Agregar objetivo</button>
+      <button class="toggle-ex" onclick="toggleInline('exSmart')" style="margin-left:8px;">Ver ejemplo</button>
+      <div class="example" id="exSmart">
+        <span class="ex-tag">Ejemplo</span>
+        "Reducir en un 20% los reportes de sintomatología osteomuscular en el área de costura, en 12 meses, mediante pausas activas y evaluaciones ergonómicas trimestrales." — Específico (dolor osteomuscular en costura), Medible (20%), Alcanzable (con pausas activas), Relevante (peligro biomecánico priorizado), con Tiempo (12 meses).
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goStep(1)">← Política</button>
+        <button class="btn btn-primary" onclick="goStep(3)">Siguiente → Plan de trabajo</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="panel" data-panel="3">
+      <h2>3. Plan de trabajo anual — 3 peligros de mayor riesgo</h2>
+      <p class="sub">Para cada peligro prioritario, define actividad, responsable, recursos, cronograma (trimestre) e indicador de seguimiento.</p>
+      <table>
+        <thead>
+          <tr><th style="width:16%">Peligro</th><th style="width:22%">Actividad</th><th style="width:14%">Responsable</th><th style="width:16%">Recursos</th><th style="width:14%">Cronograma</th><th style="width:18%">Indicador</th></tr>
+        </thead>
+        <tbody id="planBody"></tbody>
+      </table>
+      <button class="toggle-ex" onclick="toggleInline('exPlan')" style="margin-top:10px;">Ver ejemplo de una fila</button>
+      <div class="example" id="exPlan">
+        <span class="ex-tag">Ejemplo</span>
+        Peligro: Físico — ruido · Actividad: Mantenimiento preventivo de maquinaria y dotación de protectores auditivos · Responsable: Jefe de mantenimiento / SST · Recursos: Presupuesto de mantenimiento + EPP · Cronograma: Trimestre 1-2 · Indicador: % de máquinas con mantenimiento al día / % trabajadores con EPP auditivo entregado.
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goStep(2)">← Objetivos</button>
+        <button class="btn btn-primary" onclick="goStep(4)">Siguiente → Comités y capacitación</button>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="panel" data-panel="4">
+      <h2>4. Comités y programas de capacitación</h2>
+      <p class="sub">Marca los comités que aplica esta empresa y justifica por qué. Luego define los programas de capacitación necesarios.</p>
+
+      <div class="committee">
+        <input type="checkbox" class="com-check" data-name="COPASST">
+        <div class="body"><b>COPASST</b><p>Comité Paritario de Seguridad y Salud en el Trabajo</p>
+          <textarea class="com-just" rows="2" placeholder="Justifica por qué esta empresa lo requiere..."></textarea></div>
+      </div>
+      <div class="committee">
+        <input type="checkbox" class="com-check" data-name="Comité de Convivencia Laboral">
+        <div class="body"><b>Comité de Convivencia Laboral</b><p>Prevención del acoso laboral</p>
+          <textarea class="com-just" rows="2" placeholder="Justifica por qué esta empresa lo requiere..."></textarea></div>
+      </div>
+      <div class="committee">
+        <input type="checkbox" class="com-check" data-name="Brigada de Emergencia">
+        <div class="body"><b>Brigada de Emergencia</b><p>Respuesta ante emergencias en planta</p>
+          <textarea class="com-just" rows="2" placeholder="Justifica por qué esta empresa lo requiere..."></textarea></div>
+      </div>
+      <button class="toggle-ex" onclick="toggleInline('exCom')">Ver ejemplo</button>
+      <div class="example" id="exCom">
+        <span class="ex-tag">Ejemplo</span>
+        COPASST y Brigada de Emergencia aplican por número de trabajadores y por manejo de sustancias químicas/máquinas. El Comité de Convivencia Laboral es obligatorio para toda empresa sin importar el tamaño (Ley 1010 de 2006).
+      </div>
+
+      <label style="margin-top:22px;">Programas de capacitación</label>
+      <div id="trainContainer"></div>
+      <button class="add-btn" onclick="addTrain()">+ Agregar capacitación</button>
+      <button class="toggle-ex" onclick="toggleInline('exTrain')" style="margin-left:8px;">Ver ejemplo</button>
+      <div class="example" id="exTrain">
+        <span class="ex-tag">Ejemplo</span>
+        Programa: Manejo seguro de sustancias químicas y SDS · Dirigido a: Personal de estampado · Frecuencia: Semestral · Responsable: SST.
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goStep(3)">← Plan de trabajo</button>
+        <button class="btn btn-primary" onclick="goStep(5)">Siguiente → Generar entrega</button>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="panel" data-panel="5">
+      <h2>5. Generar y descargar tu entrega</h2>
+      <p class="sub">Revisa el nombre del aprendiz y genera el documento final para subirlo a la plataforma.</p>
+      <label for="studentName">Nombre del aprendiz</label>
+      <input type="text" id="studentName" placeholder="Escribe tu nombre completo">
+      <div class="nav-buttons" style="margin-top:10px;">
+        <button class="btn btn-ghost" onclick="goStep(4)">← Comités y capacitación</button>
+        <button class="btn btn-primary" onclick="generateSummary()">Generar vista previa</button>
+      </div>
+      <div class="summary-box" id="summaryOutput" style="display:none;"></div>
+      <div class="nav-buttons" id="downloadRow" style="display:none;">
+        <button class="btn btn-primary" onclick="downloadTxt()">⬇ Descargar entrega (.txt)</button>
+        <button class="btn btn-pdf" onclick="downloadPdf()">⬇ Descargar entrega (PDF)</button>
+      </div>
+      <div class="save-note" id="saveNote"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const steps = [1,2,3,4,5];
+let smartCount = 0;
+let trainCount = 0;
+
+function toggleCaseExample(){
+  document.getElementById('caseFullExample').classList.toggle('show');
+}
+function toggleInline(id){
+  document.getElementById(id).classList.toggle('show');
+}
+
+function goStep(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.dataset.panel==String(n)));
+  document.querySelectorAll('.step-btn').forEach(b=>{
+    const s = Number(b.dataset.step);
+    b.classList.toggle('active', s===n);
+    if(s < n) b.classList.add('done');
+  });
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.step-btn').forEach(b=>{
+  b.addEventListener('click', ()=>goStep(Number(b.dataset.step)));
+});
+
+function addSmart(prefill){
+  smartCount++;
+  const div = document.createElement('div');
+  div.className = 'smart-card';
+  div.innerHTML = `<span class="tag">Objetivo ${smartCount}</span>
+    <button class="rm" onclick="this.parentElement.remove()">Eliminar</button>
+    <label>Redacción del objetivo</label>
+    <textarea rows="2" class="smart-text" placeholder="Ej: Reducir en un 20% ... en 12 meses ...">${prefill||''}</textarea>
+    <div class="grid2">
+      <div><label>Indicador / meta (Medible)</label><input type="text" class="smart-meta" placeholder="Ej: 20% de reducción"></div>
+      <div><label>Plazo (Tiempo)</label><input type="text" class="smart-plazo" placeholder="Ej: 12 meses"></div>
+    </div>`;
+  document.getElementById('smartContainer').appendChild(div);
+}
+function addTrain(){
+  trainCount++;
+  const div = document.createElement('div');
+  div.className = 'train-row';
+  div.innerHTML = `<input type="text" class="tr-nombre" placeholder="Nombre del programa">
+    <input type="text" class="tr-dirigido" placeholder="Dirigido a">
+    <input type="text" class="tr-frec" placeholder="Frecuencia">
+    <input type="text" class="tr-resp" placeholder="Responsable">
+    <button class="rm" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('trainContainer').appendChild(div);
+}
+
+const peligrosDefault = ['Biomecánico','Físico — Ruido','Químico'];
+function buildPlanTable(){
+  const body = document.getElementById('planBody');
+  peligrosDefault.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="text" class="peligro-input plan-peligro" value="${p}"></td>
+      <td><textarea rows="2" class="plan-actividad" placeholder="Actividad de control"></textarea></td>
+      <td><input type="text" class="plan-resp" placeholder="Responsable"></td>
+      <td><textarea rows="2" class="plan-recursos" placeholder="Recursos"></textarea></td>
+      <td><input type="text" class="plan-crono" placeholder="Ej: Trim. 1-2"></td>
+      <td><textarea rows="2" class="plan-indicador" placeholder="Indicador"></textarea></td>`;
+    body.appendChild(tr);
+  });
+}
+
+// init
+addSmart(); addSmart(); addSmart();
+addTrain(); addTrain();
+buildPlanTable();
+
+function updateProgress(){
+  let filled = 0, total = 5;
+  if(document.getElementById('politica').value.trim()) filled++;
+  const smartVals = [...document.querySelectorAll('.smart-text')].filter(t=>t.value.trim());
+  if(smartVals.length>=3) filled++;
+  const planVals = [...document.querySelectorAll('.plan-actividad')].filter(t=>t.value.trim());
+  if(planVals.length>=3) filled++;
+  const comChecked = [...document.querySelectorAll('.com-check')].filter(c=>c.checked);
+  const trainVals = [...document.querySelectorAll('.tr-nombre')].filter(t=>t.value.trim());
+  if(comChecked.length>0 && trainVals.length>0) filled++;
+  if(document.getElementById('studentName').value.trim()) filled++;
+  const pct = Math.round((filled/total)*100);
+  document.getElementById('progressPct').textContent = pct+'%';
+  document.getElementById('progressBadge').style.background =
+    `conic-gradient(var(--sena-green) ${pct*3.6}deg, var(--line) 0deg)`;
+}
+document.addEventListener('input', updateProgress);
+document.addEventListener('change', updateProgress);
+
+function generateSummary(){
+  const name = document.getElementById('studentName').value.trim() || '(sin nombre)';
+  const politica = document.getElementById('politica').value.trim() || '(sin completar)';
+  let out = `ENTREGA — RAP 3: DISEÑAR EL SG-SST PARA UNA EMPRESA EN EL MARCO DE LA COMPETENCIA, NORMATIVIDAD Y CONTEXTO LABORAL\n`;
+  out += `Aprendiz: ${name}\nEmpresa caso: Confecciones Andina S.A.S.\nFecha: ${new Date().toLocaleDateString('es-CO')}\n`;
+  out += `\n============================================================\n1. POLÍTICA SG-SST\n============================================================\n${politica}\n`;
+
+  out += `\n============================================================\n2. OBJETIVOS SMART\n============================================================\n`;
+  document.querySelectorAll('.smart-card').forEach((c,i)=>{
+    const text = c.querySelector('.smart-text').value.trim() || '(sin completar)';
+    const meta = c.querySelector('.smart-meta').value.trim();
+    const plazo = c.querySelector('.smart-plazo').value.trim();
+    out += `${i+1}. ${text}\n   Meta/indicador: ${meta || '-'}   |   Plazo: ${plazo || '-'}\n`;
+  });
+
+  out += `\n============================================================\n3. PLAN DE TRABAJO ANUAL — 3 PELIGROS DE MAYOR RIESGO\n============================================================\n`;
+  document.querySelectorAll('#planBody tr').forEach((row,i)=>{
+    const peligro = row.querySelector('.plan-peligro').value.trim();
+    const act = row.querySelector('.plan-actividad').value.trim() || '-';
+    const resp = row.querySelector('.plan-resp').value.trim() || '-';
+    const rec = row.querySelector('.plan-recursos').value.trim() || '-';
+    const crono = row.querySelector('.plan-crono').value.trim() || '-';
+    const ind = row.querySelector('.plan-indicador').value.trim() || '-';
+    out += `\n[${peligro}]\n  Actividad: ${act}\n  Responsable: ${resp}\n  Recursos: ${rec}\n  Cronograma: ${crono}\n  Indicador: ${ind}\n`;
+  });
+
+  out += `\n============================================================\n4. COMITÉS REQUERIDOS\n============================================================\n`;
+  document.querySelectorAll('.committee').forEach(c=>{
+    const checked = c.querySelector('.com-check').checked;
+    const name2 = c.querySelector('.com-check').dataset.name;
+    const just = c.querySelector('.com-just').value.trim();
+    if(checked) out += `✔ ${name2} — Justificación: ${just || '(sin completar)'}\n`;
+  });
+
+  out += `\n============================================================\n5. PROGRAMAS DE CAPACITACIÓN\n============================================================\n`;
+  document.querySelectorAll('.train-row').forEach((r,i)=>{
+    const n = r.querySelector('.tr-nombre').value.trim();
+    if(!n) return;
+    const dir = r.querySelector('.tr-dirigido').value.trim() || '-';
+    const frec = r.querySelector('.tr-frec').value.trim() || '-';
+    const resp = r.querySelector('.tr-resp').value.trim() || '-';
+    out += `${i+1}. ${n} | Dirigido a: ${dir} | Frecuencia: ${frec} | Responsable: ${resp}\n`;
+  });
+
+  const box = document.getElementById('summaryOutput');
+  box.style.display = 'block';
+  box.textContent = out;
+  document.getElementById('downloadRow').style.display = 'flex';
+  window._sgsstExport = out;
+  saveProgress();
+}
+
+function downloadTxt(){
+  if(!window._sgsstExport) generateSummary();
+  const blob = new Blob([window._sgsstExport], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const name = (document.getElementById('studentName').value.trim() || 'aprendiz').replace(/\s+/g,'_');
+  a.href = url;
+  a.download = `Entrega_SGSST_RAP3_${name}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadPdf(){
+  if(!window._sgsstExport) generateSummary();
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:'pt', format:'a4' });
+    const marginX = 48;
+    let y = 56;
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const usableWidth = pageWidth - marginX*2;
+
+    doc.setFillColor(31,92,0);
+    doc.rect(0,0,pageWidth,34,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(12);
+    doc.text('SENA · Entrega SG-SST', marginX, 22);
+    y = 56;
+    doc.setTextColor(20,33,10);
+
+    const lines = window._sgsstExport.split('\n');
+    lines.forEach(line=>{
+      const isHeader = line.startsWith('====');
+      const isTitle = line.startsWith('ENTREGA') || /^\d\. [A-ZÁÉÍÓÚÑ]/.test(line);
+      if(isHeader) return;
+      doc.setFont('helvetica', isTitle ? 'bold' : 'normal');
+      doc.setFontSize(isTitle ? 11.5 : 10);
+      const wrapped = doc.splitTextToSize(line || ' ', usableWidth);
+      wrapped.forEach(w=>{
+        if(y > pageHeight - 50){
+          doc.addPage();
+          y = 56;
+        }
+        doc.text(w, marginX, y);
+        y += 14;
+      });
+    });
+
+    const name = (document.getElementById('studentName').value.trim() || 'aprendiz').replace(/\s+/g,'_');
+    doc.save(`Entrega_SGSST_RAP3_${name}.pdf`);
+  }catch(e){
+    console.error('No se pudo generar el PDF', e);
+    alert('No se pudo generar el PDF. Intenta de nuevo o descarga la versión .txt.');
+  }
+}
+
+// ---- persistence (per-student, local to this browser) ----
+async function saveProgress(){
+  try{
+    const state = {
+      politica: document.getElementById('politica').value,
+      smart: [...document.querySelectorAll('.smart-card')].map(c=>({
+        text:c.querySelector('.smart-text').value,
+        meta:c.querySelector('.smart-meta').value,
+        plazo:c.querySelector('.smart-plazo').value
+      })),
+      plan: [...document.querySelectorAll('#planBody tr')].map(r=>({
+        peligro:r.querySelector('.plan-peligro').value,
+        actividad:r.querySelector('.plan-actividad').value,
+        resp:r.querySelector('.plan-resp').value,
+        recursos:r.querySelector('.plan-recursos').value,
+        crono:r.querySelector('.plan-crono').value,
+        indicador:r.querySelector('.plan-indicador').value
+      })),
+      committees: [...document.querySelectorAll('.committee')].map(c=>({
+        checked:c.querySelector('.com-check').checked,
+        just:c.querySelector('.com-just').value
+      })),
+      trainings: [...document.querySelectorAll('.train-row')].map(r=>({
+        nombre:r.querySelector('.tr-nombre').value,
+        dirigido:r.querySelector('.tr-dirigido').value,
+        frec:r.querySelector('.tr-frec').value,
+        resp:r.querySelector('.tr-resp').value
+      })),
+      studentName: document.getElementById('studentName').value
+    };
+    if(window.storage){
+      await window.storage.set('sgsst-rap3-progress', JSON.stringify(state), false);
+      document.getElementById('saveNote').textContent = 'Progreso guardado en este navegador ✓';
+    }
+  }catch(e){ console.error('No se pudo guardar el progreso', e); }
+}
+
+async function loadProgress(){
+  try{
+    if(!window.storage) return;
+    const res = await window.storage.get('sgsst-rap3-progress', false);
+    if(!res || !res.value) return;
+    const state = JSON.parse(res.value);
+    document.getElementById('politica').value = state.politica || '';
+    document.getElementById('studentName').value = state.studentName || '';
+
+    document.getElementById('smartContainer').innerHTML = '';
+    smartCount = 0;
+    (state.smart && state.smart.length ? state.smart : [{},{},{}]).forEach(s=>{
+      addSmart(s.text||'');
+      const last = document.querySelectorAll('.smart-card')[document.querySelectorAll('.smart-card').length-1];
+      last.querySelector('.smart-meta').value = s.meta||'';
+      last.querySelector('.smart-plazo').value = s.plazo||'';
+    });
+
+    if(state.plan){
+      const rows = document.querySelectorAll('#planBody tr');
+      state.plan.forEach((p,i)=>{
+        if(!rows[i]) return;
+        rows[i].querySelector('.plan-peligro').value = p.peligro || peligrosDefault[i];
+        rows[i].querySelector('.plan-actividad').value = p.actividad || '';
+        rows[i].querySelector('.plan-resp').value = p.resp || '';
+        rows[i].querySelector('.plan-recursos').value = p.recursos || '';
+        rows[i].querySelector('.plan-crono').value = p.crono || '';
+        rows[i].querySelector('.plan-indicador').value = p.indicador || '';
+      });
+    }
+    if(state.committees){
+      const coms = document.querySelectorAll('.committee');
+      state.committees.forEach((c,i)=>{
+        if(!coms[i]) return;
+        coms[i].querySelector('.com-check').checked = c.checked;
+        coms[i].querySelector('.com-just').value = c.just || '';
+      });
+    }
+    if(state.trainings && state.trainings.length){
+      document.getElementById('trainContainer').innerHTML = '';
+      state.trainings.forEach(t=>{
+        addTrain();
+        const last = document.querySelectorAll('.train-row')[document.querySelectorAll('.train-row').length-1];
+        last.querySelector('.tr-nombre').value = t.nombre||'';
+        last.querySelector('.tr-dirigido').value = t.dirigido||'';
+        last.querySelector('.tr-frec').value = t.frec||'';
+        last.querySelector('.tr-resp').value = t.resp||'';
+      });
+    }
+    updateProgress();
+    document.getElementById('saveNote').textContent = 'Se recuperó tu progreso guardado ✓';
+  }catch(e){ /* no hay progreso previo */ }
+}
+loadProgress();
+updateProgress();
+</script>
+</body>
+</html>
